@@ -1,0 +1,16 @@
+# Input data and generated output are not tracked
+data/*
+!data/README.md
+results/
+
+# R session files
+.Rhistory
+.RData
+.RDataTmp*
+Rplots.pdf
+.Rproj.user/
+*.Rproj
+
+# OS files
+.DS_Store
+Thumbs.db

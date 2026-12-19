@@ -1,0 +1,85 @@
+# Configuration for the PhosR phosphoproteomics pipeline.
+# All paths are relative to the repository root.
+
+input_file: data/phosR_dataset_4.txt   # MaxQuant "Phospho (STY)Sites.txt" with sample columns renamed
+output_dir: results
+seed: 123
+
+# Sample columns in the input file, per group. The first group is the reference.
+groups:
+  Normoxia: [Normoxia_1, Normoxia_2, Normoxia_3, Normoxia_4]
+  Hypoxia:  [Hypoxia_1, Hypoxia_2, Hypoxia_3, Hypoxia_4]
+
+# --- Step 1: filtering and imputation ------------------------------------------
+filtering:
+  remove_reverse: true          # drop MaxQuant decoy hits ("+" in Reverse)
+  remove_contaminants: true     # drop "+" in Potential contaminant
+  min_localization_prob: 0.75   # class I sites; set to null to keep all sites
+  min_fraction_per_group: 0.5   # site must be quantified in >= this fraction of samples ...
+  min_groups: 1                 # ... in at least this many groups
+
+imputation:
+  sc_percent: 0.5               # scImpute: site-and-condition-specific imputation
+  pt_percent1: 0.5              # ptImpute: impute group B from the tail when group A has >= this fraction ...
+  pt_percent2: 0                # ... and group B has <= this fraction quantified
+
+# --- Step 2: batch correction (RUVphospho with stably phosphorylated sites) ----
+batch_correction:
+  k: 3                          # number of unwanted factors
+
+# --- Step 3: differential phosphorylation (limma, test group vs reference) ----
+differential:
+  adj_p_cutoff: 0.05
+  logfc_cutoff: 1
+
+# --- Step 4: pathway and kinase enrichment -------------------------------------
+pathway:
+  top_fraction: 0.1             # top fraction of genes used for over-representation
+  min_kinase_substrates: 5      # kinases with fewer quantified substrates are skipped
+  run_clue: true
+  clue_k_range: [2, 10]
+  clue_rep: 5
+
+# --- Step 5: kinase-substrate prediction and signalomes ------------------------
+kinase:
+  anova_p_cutoff: 0.05
+  num_motif: 5
+  num_sub: 1
+  top: 30
+  kinases_of_interest: [IGF1R, DYRK1A, SRC, CSNK1E, ROCK2, PRKCE]
+  module_res: 9
+  network_threshold: 0.9
+
+# --- Step 6: plots of individual sites -----------------------------------------
+plots:
+  # Individual sites, written as GENE;ResiduePosition
+  sites_of_interest:
+    - DBN1;S337
+    - ERC1;S17
+    - NFATC1;S261
+    - TRIO;S2492
+    - MKL2;S543
+    - AKAP12;S286
+    - SOBP;S597
+    - OXSR1;S359
+    - NDRG1;S45
+    - PLEC;S4622
+    - BAIAP2;S48
+    - SRSF7;S181
+    - SRSF7;S183
+    - KLC1;S192
+    - CENPC;S435
+    - AFAP1L1;S747
+    - SRRM2;S1600
+    - SEC16A;T1956
+    - PGM1;T115
+    - PSD4;Y609
+    - MAPK1;Y187
+    - MET;Y1234
+    - GOLIM4;Y613
+    - CSTF3;Y82
+    - ARHGAP35;Y1105
+    - TNFAIP3;S575
+  # Genes for which all quantified sites are plotted
+  genes_of_interest: [AKT1, MAP2K1, MAP2K5, MYLK, MAPK15, CDKL2, ACVR1B, TGFBR1,
+                      PRKD1, PRKD2, PRKD3, GSK3B, FER, FES, IGF1R, PDGFRB]
